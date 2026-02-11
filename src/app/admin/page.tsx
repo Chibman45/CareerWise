@@ -1,13 +1,25 @@
 
 "use client"
 
+import { useState } from "react"
 import { NavBar } from "@/components/nav-bar"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { 
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 import { 
   Users, 
   Briefcase, 
@@ -16,10 +28,29 @@ import {
   Settings2, 
   TrendingUp,
   BarChart4,
-  Download
+  Download,
+  Loader2
 } from "lucide-react"
+import { useFirestore, useCollection } from "@/firebase"
+import { collection } from "firebase/firestore"
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates"
+import { useToast } from "@/hooks/use-toast"
 
 export default function AdminDashboard() {
+  const firestore = useFirestore()
+  const { toast } = useToast()
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [newCareer, setNewCareer] = useState({
+    name: "",
+    description: "",
+    typicalSalary: "",
+    requiredEducation: ""
+  })
+
+  // Real-time careers from Firestore
+  const careersRef = collection(firestore, "careers")
+  const { data: careers, isLoading: isCareersLoading } = useCollection(careersRef as any)
+
   const users = [
     { name: "John Doe", email: "john@example.com", assessmentStatus: "Completed", score: 82, lastActive: "2 hours ago" },
     { name: "Sarah Smith", email: "sarah@example.com", assessmentStatus: "In Progress", score: 0, lastActive: "1 day ago" },
@@ -27,11 +58,23 @@ export default function AdminDashboard() {
     { name: "Emma Wilson", email: "emma@tech.io", assessmentStatus: "Completed", score: 71, lastActive: "5 days ago" },
   ]
 
-  const careerStats = [
-    { name: "Software Engineer", views: 1250, roadmapCompletions: 340, demand: "Rising" },
-    { name: "UX Designer", views: 980, roadmapCompletions: 120, demand: "Stable" },
-    { name: "Product Manager", views: 850, roadmapCompletions: 85, demand: "Rising" },
-  ]
+  const handleAddCareer = (e: React.FormEvent) => {
+    e.preventDefault()
+    
+    addDocumentNonBlocking(careersRef, {
+      ...newCareer,
+      typicalSalary: Number(newCareer.typicalSalary),
+      createdAt: new Date().toISOString()
+    })
+
+    toast({
+      title: "Career Added",
+      description: `${newCareer.name} has been successfully added to the database.`,
+    })
+
+    setNewCareer({ name: "", description: "", typicalSalary: "", requiredEducation: "" })
+    setIsDialogOpen(false)
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -46,9 +89,72 @@ export default function AdminDashboard() {
             <Button variant="outline" size="sm" className="gap-2">
               <Download className="h-4 w-4" /> Export Data
             </Button>
-            <Button size="sm" className="bg-primary gap-2">
-              <Plus className="h-4 w-4" /> New Career Entry
-            </Button>
+            
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm" className="bg-primary gap-2">
+                  <Plus className="h-4 w-4" /> New Career Entry
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[525px]">
+                <form onSubmit={handleAddCareer}>
+                  <DialogHeader>
+                    <DialogTitle>Add New Career Path</DialogTitle>
+                    <DialogDescription>
+                      Define a new role and its basic requirements for the AI analysis engine.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="name">Career Name</Label>
+                      <Input 
+                        id="name" 
+                        placeholder="e.g. Senior UX Researcher" 
+                        value={newCareer.name}
+                        onChange={(e) => setNewCareer({...newCareer, name: e.target.value})}
+                        required
+                      />
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="description">Description</Label>
+                      <Textarea 
+                        id="description" 
+                        placeholder="Core responsibilities and role summary..." 
+                        value={newCareer.description}
+                        onChange={(e) => setNewCareer({...newCareer, description: e.target.value})}
+                        required
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="grid gap-2">
+                        <Label htmlFor="salary">Avg. Salary ($)</Label>
+                        <Input 
+                          id="salary" 
+                          type="number" 
+                          placeholder="95000"
+                          value={newCareer.typicalSalary}
+                          onChange={(e) => setNewCareer({...newCareer, typicalSalary: e.target.value})}
+                          required
+                        />
+                      </div>
+                      <div className="grid gap-2">
+                        <Label htmlFor="education">Min. Education</Label>
+                        <Input 
+                          id="education" 
+                          placeholder="Bachelor's Degree"
+                          value={newCareer.requiredEducation}
+                          onChange={(e) => setNewCareer({...newCareer, requiredEducation: e.target.value})}
+                          required
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button type="submit" className="w-full">Save Career Path</Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
           </div>
         </header>
 
@@ -160,26 +266,26 @@ export default function AdminDashboard() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Career Role</TableHead>
-                      <TableHead>Total Views</TableHead>
-                      <TableHead>Completions</TableHead>
-                      <TableHead>Market Demand</TableHead>
+                      <TableHead>Salary Range</TableHead>
+                      <TableHead>Min. Education</TableHead>
                       <TableHead className="text-right">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {careerStats.map((career) => (
-                      <TableRow key={career.name}>
-                        <TableCell className="font-medium">{career.name}</TableCell>
-                        <TableCell>{career.views}</TableCell>
-                        <TableCell>{career.roadmapCompletions}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className={career.demand === 'Rising' ? 'border-green-500 text-green-500' : ''}>
-                            {career.demand}
-                          </Badge>
+                    {isCareersLoading ? (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-center py-8">
+                          <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
                         </TableCell>
+                      </TableRow>
+                    ) : (careers || []).map((career: any) => (
+                      <TableRow key={career.id}>
+                        <TableCell className="font-medium">{career.name}</TableCell>
+                        <TableCell>${career.typicalSalary?.toLocaleString()}</TableCell>
+                        <TableCell>{career.requiredEducation}</TableCell>
                         <TableCell className="text-right">
                           <Button variant="ghost" size="sm" className="gap-2">
-                            <Settings2 className="h-4 w-4" /> Edit Roadmap
+                            <Settings2 className="h-4 w-4" /> Edit
                           </Button>
                         </TableCell>
                       </TableRow>

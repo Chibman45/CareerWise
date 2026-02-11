@@ -62,7 +62,7 @@ export default function LoginPage() {
                 </CardHeader>
                 <form onSubmit={handleSignIn}>
                   <CardContent className="space-y-4">
-                    <div className="space-y-2">
+                    <div className="space-y-2" suppressHydrationWarning>
                       <Label htmlFor="email">Email</Label>
                       <Input 
                         id="email" 
@@ -73,7 +73,7 @@ export default function LoginPage() {
                         required 
                       />
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-2" suppressHydrationWarning>
                       <Label htmlFor="password">Password</Label>
                       <Input 
                         id="password" 
@@ -108,7 +108,7 @@ export default function LoginPage() {
                 </CardHeader>
                 <form onSubmit={handleSignUp}>
                   <CardContent className="space-y-4">
-                    <div className="space-y-2">
+                    <div className="space-y-2" suppressHydrationWarning>
                       <Label htmlFor="new-email">Email</Label>
                       <Input 
                         id="new-email" 
@@ -119,7 +119,7 @@ export default function LoginPage() {
                         required 
                       />
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-2" suppressHydrationWarning>
                       <Label htmlFor="new-password">Password</Label>
                       <Input 
                         id="new-password" 
