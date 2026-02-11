@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-career",
+      "description": "Professional growth and career pathing",
+      "imageUrl": "https://images.unsplash.com/photo-1730382625230-3756013c515c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjYXJlZXIlMjBncm93dGh8ZW58MHx8fHwxNzcwNzk5ODIwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "career growth"
+    },
+    {
+      "id": "assessment-banner",
+      "description": "Person taking an online assessment",
+      "imageUrl": "https://images.unsplash.com/photo-1761519609249-c0ca325f81db?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxvbmxpbmUlMjB0ZXN0aW5nfGVufDB8fHx8MTc3MDgxODI4MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "online testing"
+    },
+    {
+      "id": "tech-career",
+      "description": "Software development and technology",
+      "imageUrl": "https://images.unsplash.com/photo-1610563166150-b34df4f3bcd6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzb2Z0d2FyZSUyMGVuZ2luZWVyaW5nfGVufDB8fHx8MTc3MDgxODI4MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "software engineering"
+    },
+    {
+      "id": "creative-career",
+      "description": "Design and creative arts",
+      "imageUrl": "https://images.unsplash.com/photo-1626785774625-ddcddc3445e9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxncmFwaGljJTIwZGVzaWdufGVufDB8fHx8MTc3MDgxMjk2OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "graphic design"
+    },
+    {
+      "id": "business-career",
+      "description": "Business and management",
+      "imageUrl": "https://images.unsplash.com/39/lIZrwvbeRuuzqOoWJUEn_Photoaday_CSD%20%281%20of%201%29-5.jpg?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YnVzaW5lc3MlMjBtYW5hZ2VtZW50fGVufDB8fHx8MTc3MDgxODI4MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "business management"
+    }
+  ]
 }
