@@ -55,7 +55,7 @@ export default function LoginPage() {
             </TabsList>
 
             <TabsContent value="login">
-              <Card border-primary/10 shadow-xl>
+              <Card className="border-primary/10 shadow-xl">
                 <CardHeader>
                   <CardTitle>Welcome Back</CardTitle>
                   <CardDescription>Enter your credentials to access your roadmaps.</CardDescription>
@@ -101,7 +101,7 @@ export default function LoginPage() {
             </TabsContent>
 
             <TabsContent value="signup">
-              <Card border-primary/10 shadow-xl>
+              <Card className="border-primary/10 shadow-xl">
                 <CardHeader>
                   <CardTitle>Create Account</CardTitle>
                   <CardDescription>Start your personalized career transition today.</CardDescription>
