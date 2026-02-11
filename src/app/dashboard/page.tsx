@@ -149,7 +149,9 @@ export default function Dashboard() {
                   </div>
                 </div>
               ))}
-              <Button variant="outline" className="w-full mt-4">Browse Resources</Button>
+              <Button variant="outline" className="w-full mt-4" asChild>
+                <Link href="/resources">Browse Resources</Link>
+              </Button>
             </CardContent>
           </Card>
         </div>

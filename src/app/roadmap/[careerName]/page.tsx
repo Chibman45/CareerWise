@@ -18,6 +18,7 @@ import {
   AlertTriangle
 } from "lucide-react"
 import { useSearchParams } from "next/navigation"
+import Link from "next/link"
 
 // Mock Career skill requirements for the analysis
 const CAREER_REQUIREMENTS: Record<string, string[]> = {
@@ -202,7 +203,9 @@ export default function RoadmapPage({ params }: { params: Promise<{ careerName: 
                     </div>
                   </div>
                 ))}
-                <Button className="w-full mt-4" variant="outline">Browse All Resources</Button>
+                <Button className="w-full mt-4" variant="outline" asChild>
+                  <Link href="/resources">Browse All Resources</Link>
+                </Button>
               </CardContent>
             </Card>
           </div>
