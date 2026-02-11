@@ -12,11 +12,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox"
 import { Progress } from "@/components/ui/progress"
 import { useRouter } from "next/navigation"
+import { useUser, useFirestore, useMemoFirebase } from "@/firebase/provider"
+import { doc } from "firebase/firestore"
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
+import { useToast } from "@/hooks/use-toast"
 
 const STEPS = 4
 
 export default function Assessment() {
   const router = useRouter()
+  const { user } = useUser()
+  const firestore = useFirestore()
+  const { toast } = useToast()
   const [step, setStep] = useState(1)
   const [formData, setFormData] = useState({
     education: "",
@@ -46,15 +53,32 @@ export default function Assessment() {
   }
 
   const handleSubmit = () => {
-    // Collect all data and navigate to recommendations
-    // In a real app, we'd save this to a database first
-    const skills = [...formData.skills, ...formData.otherSkills.split(',').map(s => s.trim())].filter(Boolean)
-    const interests = [...formData.interests, ...formData.otherInterests.split(',').map(i => i.trim())].filter(Boolean)
+    const finalSkills = [...formData.skills, ...formData.otherSkills.split(',').map(s => s.trim())].filter(Boolean)
+    const finalInterests = [...formData.interests, ...formData.otherInterests.split(',').map(i => i.trim())].filter(Boolean)
     
+    // Save to Firestore if logged in
+    if (user) {
+      const userRef = doc(firestore, "users", user.uid)
+      setDocumentNonBlocking(userRef, {
+        id: user.uid,
+        email: user.email,
+        education: formData.education,
+        skills: finalSkills,
+        interests: finalInterests,
+        preferences: formData.preferences,
+        updatedAt: new Date().toISOString()
+      }, { merge: true })
+      
+      toast({
+        title: "Profile Updated",
+        description: "Your assessment data has been saved to your profile.",
+      })
+    }
+
     const query = new URLSearchParams({
       education: formData.education,
-      skills: JSON.stringify(skills),
-      interests: JSON.stringify(interests),
+      skills: JSON.stringify(finalSkills),
+      interests: JSON.stringify(finalInterests),
       preferences: formData.preferences
     }).toString()
 
