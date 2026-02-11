@@ -1,0 +1,342 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user's profile with their personal information, skills, education, and career interests.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The user's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The user's last name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "education": {
+          "type": "string",
+          "description": "The user's highest level of education."
+        },
+        "skills": {
+          "type": "array",
+          "description": "A list of the user's skills.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "interests": {
+          "type": "array",
+          "description": "A list of the user's career interests.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assessmentHistoryIds": {
+          "type": "array",
+          "description": "References to AssessmentHistory entities. (Relationship: UserProfile 1:N AssessmentHistory)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email"
+      ]
+    },
+    "Career": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Career",
+      "type": "object",
+      "description": "Represents a specific career with its associated skills, requirements, education, and interests.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Career entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the career."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the career."
+        },
+        "requiredSkills": {
+          "type": "array",
+          "description": "A list of skills required for the career.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requiredEducation": {
+          "type": "string",
+          "description": "The minimum level of education required for the career."
+        },
+        "typicalSalary": {
+          "type": "number",
+          "description": "The typical salary for this career."
+        },
+        "careerRoadmapId": {
+          "type": "string",
+          "description": "Reference to CareerRoadmap. (Relationship: Career 1:1 CareerRoadmap)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description"
+      ]
+    },
+    "AssessmentHistory": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AssessmentHistory",
+      "type": "object",
+      "description": "Represents a user's assessment history, including skill evaluation, personality analysis, and interest profiling results.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AssessmentHistory entity."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N AssessmentHistory)"
+        },
+        "skillEvaluationScore": {
+          "type": "number",
+          "description": "The user's score on the skill evaluation section of the assessment."
+        },
+        "personalityAnalysisResults": {
+          "type": "string",
+          "description": "The results of the user's personality analysis."
+        },
+        "interestProfilingResults": {
+          "type": "string",
+          "description": "The results of the user's interest profiling."
+        },
+        "assessmentDate": {
+          "type": "string",
+          "description": "The date the assessment was taken.",
+          "format": "date-time"
+        },
+        "careerRecommendationIds": {
+          "type": "array",
+          "description": "References to CareerRecommendation entities. (Relationship: AssessmentHistory 1:N CareerRecommendation)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userProfileId",
+        "assessmentDate"
+      ]
+    },
+    "CareerRoadmap": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CareerRoadmap",
+      "type": "object",
+      "description": "Represents a structured, phase-by-phase roadmap for a specific career, including learning resources, skill development milestones, and suggested timelines.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CareerRoadmap entity."
+        },
+        "careerId": {
+          "type": "string",
+          "description": "Reference to Career. (Relationship: Career 1:1 CareerRoadmap)"
+        },
+        "phases": {
+          "type": "array",
+          "description": "A list of phases in the career roadmap.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "learningResources": {
+          "type": "array",
+          "description": "A list of learning resources for the career.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "skillDevelopmentMilestones": {
+          "type": "array",
+          "description": "A list of skill development milestones for the career.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "suggestedTimelines": {
+          "type": "array",
+          "description": "A list of suggested timelines for the career.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "careerId"
+      ]
+    },
+    "CareerRecommendation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CareerRecommendation",
+      "type": "object",
+      "description": "Represents a career recommendation based on a user's assessment results.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CareerRecommendation entity."
+        },
+        "assessmentHistoryId": {
+          "type": "string",
+          "description": "Reference to AssessmentHistory. (Relationship: AssessmentHistory 1:N CareerRecommendation)"
+        },
+        "careerId": {
+          "type": "string",
+          "description": "Reference to Career. (Relationship: Career 1:N CareerRecommendation)"
+        },
+        "compatibilityScore": {
+          "type": "number",
+          "description": "The compatibility score between the user's assessment results and the career requirements."
+        },
+        "skillGapAnalysis": {
+          "type": "string",
+          "description": "The results of the skill gap analysis between the user's current skill set and the skills required for the recommended career."
+        }
+      },
+      "required": [
+        "id",
+        "assessmentHistoryId",
+        "careerId",
+        "compatibilityScore"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profiles. Path-based ownership enforced via security rules. Includes userId as a parameter.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/assessmentHistory/{assessmentHistoryId}",
+        "definition": {
+          "entityName": "AssessmentHistory",
+          "schema": {
+            "$ref": "#/backend/entities/AssessmentHistory"
+          },
+          "description": "Stores user's assessment history. Path-based ownership from UserProfile. Includes userId and assessmentHistoryId as parameters.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "assessmentHistoryId",
+              "description": "The unique identifier for the assessment history entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/careers/{careerId}",
+        "definition": {
+          "entityName": "Career",
+          "schema": {
+            "$ref": "#/backend/entities/Career"
+          },
+          "description": "Stores career information. Accessible to admins only. Includes careerId as a parameter.",
+          "params": [
+            {
+              "name": "careerId",
+              "description": "The unique identifier for the career."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/careerRoadmaps/{careerRoadmapId}",
+        "definition": {
+          "entityName": "CareerRoadmap",
+          "schema": {
+            "$ref": "#/backend/entities/CareerRoadmap"
+          },
+          "description": "Stores career roadmaps. Accessible to admins only. Includes careerRoadmapId as a parameter.",
+          "params": [
+            {
+              "name": "careerRoadmapId",
+              "description": "The unique identifier for the career roadmap."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/careerRecommendations/{careerRecommendationId}",
+        "definition": {
+          "entityName": "CareerRecommendation",
+          "schema": {
+            "$ref": "#/backend/entities/CareerRecommendation"
+          },
+          "description": "Stores career recommendations. Accessible to admins only. Includes careerRecommendationId as a parameter.",
+          "params": [
+            {
+              "name": "careerRecommendationId",
+              "description": "The unique identifier for the career recommendation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "roles_admin",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "A document in this collection indicates that the user is an admin.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who is an admin."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the CareerWise application's core features, focusing on user profiles, career assessments, AI-powered recommendations, and admin functionalities. The structure prioritizes authorization independence and simplifies security rules. User profiles and their associated assessment history are stored under `/users/{userId}`, providing path-based ownership and clear access control.  Careers and CareerRoadmaps are stored in top-level collections `/careers` and `/careerRoadmaps` respectively. The top-level collections are appropriate because the security posture is homogeneous -- these collections are managed exclusively by admins.  Since a UserProfile (owner) 1:N AssessmentHistory relationship exists, AssessmentHistory documents are stored in a subcollection of `/users/{userId}`. To support secure list operations (QAPs) and authorization independence, no `get()` operations are required.  Specifically, access to careers and career roadmaps is restricted to admins, while user profiles and their assessments are accessible only to the respective user and admins.  The structure uses structural segregation to separate user-specific data (profiles, assessments) from globally managed data (careers, roadmaps), further simplifying security rules.  AssessmentHistory contains references to CareerRecommendation documents to enable the AI career recommendations."
+  }
+}

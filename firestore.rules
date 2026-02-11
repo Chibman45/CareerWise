@@ -1,0 +1,132 @@
+/**
+ * Firestore Security Rules for CareerWise.
+ * 
+ * CORE PHILOSOPHY:
+ * This ruleset implements a dual-layered security model. Personal data (UserProfiles, AssessmentHistories) 
+ * follows a strict "Owner-or-Admin" authorization pattern based on the document path. 
+ * System-wide metadata (Careers, Roadmaps, Recommendations) is managed exclusively 
+ * by users verified as administrators.
+ * 
+ * DATA STRUCTURE:
+ * - /users/{userId}: Root profile for a user.
+ * - /users/{userId}/assessmentHistory/{id}: User-specific assessment records.
+ * - /careers/{id}: Global career data (Admin-managed).
+ * - /careerRoadmaps/{id}: Global career pathways (Admin-managed).
+ * - /careerRecommendations/{id}: Generated recommendations (Admin-managed).
+ * - /roles_admin/{userId}: Role-lookup collection; existence of a UID here grants admin status.
+ * 
+ * KEY SECURITY DECISIONS:
+ * 1. Admin Verification: Admin status is checked via the `/roles_admin` collection to ensure
+ *    secure management of the global career database without exposing sensitive data to regular users.
+ * 2. Ownership Integrity: For all user-scoped data, the rules enforce that the data's internal 
+ *    IDs (e.g., userProfileId) match the authenticated user's ID and the document path.
+ * 3. Prototyping Flexibility: Rules focus on "Who can access" rather than "What is the specific 
+ *    schema," allowing for rapid iteration of data fields while maintaining high security.
+ * 4. Structural Segregation: Personal data is nested under user paths, while system data is
+ *    top-level, simplifying list-based security checks.
+ */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper Functions ---
+
+    /** Checks if the user is authenticated. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** Checks if the authenticated user matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** Checks if a user has an entry in the roles_admin collection. */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /** Combines ownership and existence check for updates and deletes. */
+    function isExistingOwnerOrAdmin(userId) {
+      return (isOwner(userId) || isAdmin()) && resource != null;
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for User Profiles. Allows users to manage their own profile and admins to view/manage all.
+     * @path /users/{userId}
+     * @allow (create) if auth.uid matches userId.
+     * @deny (read) if user is not the owner or an admin.
+     * @principle Path-based ownership and relational integrity validation.
+     */
+    match /users/{userId} {
+      allow get, list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update, delete: if isExistingOwnerOrAdmin(userId);
+
+      /**
+       * @description Rules for User Assessment History. Nested under user for strict ownership.
+       * @path /users/{userId}/assessmentHistory/{assessmentHistoryId}
+       * @allow (create) if user owns the parent path and links the data correctly.
+       * @deny (create) if userProfileId does not match the path userId.
+       * @principle Enforces relational integrity between subcollection and parent user.
+       */
+      match /assessmentHistory/{assessmentHistoryId} {
+        allow get, list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && request.resource.data.userProfileId == userId;
+        allow update, delete: if isExistingOwnerOrAdmin(userId);
+      }
+    }
+
+    /**
+     * @description Rules for Careers. Provides the "Career Entry" functionality for admins.
+     * @path /careers/{careerId}
+     * @allow (write) if user is a verified admin.
+     * @deny (all) if user is a standard (non-admin) user as per IR reasoning.
+     * @principle Role-based access control for system-wide content management.
+     */
+    match /careers/{careerId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for Career Roadmaps. Managed exclusively by admins.
+     * @path /careerRoadmaps/{careerRoadmapId}
+     * @allow (create) if user is an admin.
+     * @deny (update) if user is not an admin.
+     * @principle Admin-only management of career paths.
+     */
+    match /careerRoadmaps/{careerRoadmapId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for Career Recommendations.
+     * @path /careerRecommendations/{careerRecommendationId}
+     * @allow (read/write) if user is an admin.
+     * @deny (all) for standard users to protect AI-generated processing logic.
+     * @principle Strict role-based segregation for recommendation data.
+     */
+    match /careerRecommendations/{careerRecommendationId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for the Admin Roles lookup collection.
+     * @path /roles_admin/{userId}
+     * @deny (all) No client-side modification or listing allowed for the roles directory.
+     * @principle Secure role storage; managed via backend/console only.
+     */
+    match /roles_admin/{userId} {
+      allow read, write: if false;
+    }
+  }
+}
